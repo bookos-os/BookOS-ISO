@@ -15,11 +15,12 @@ services --enabled=NetworkManager,bluetooth
 
 %packages --exclude-weakdeps
 # Sin bookos-desktop-recovery: si el compositor no arranca, bookos-session
-# vuelve a SDDM en vez de abrir la pantalla de recuperación.
+# vuelve al greeter en vez de abrir la pantalla de recuperación.
+# Acceso con el greeter propio sobre greetd, igual que la completa: la base
+# configura el autologin del live y el servicio por defecto según cuál esté.
 bookos-desktop
-# El greeter de SDDM se resuelve con sddm-wayland-generic (Weston), no con el
-# de Plasma: medido en la resolución de la completa.
-sddm
+bookos-greeter
+greetd
 foot
 power-profiles-daemon
 bluez
@@ -39,6 +40,7 @@ bookos-gtk-theme
 bookos-sounds
 
 -openssh-server
+-sddm
 
 # Instalador en modo texto: la WebUI necesita Firefox, que no cabe.
 anaconda-tui
@@ -46,8 +48,8 @@ anaconda-tui
 
 %post
 # Meta+Return abre BOOKOS_TERMINAL (keybinds.rs) y el de serie es bookos-shell,
-# que aquí no está. SDDM arranca la sesión con un shell de login
-# (/usr/share/sddm/scripts/wayland-session), así que profile.d le llega.
+# que aquí no está. greetd sourcea /etc/profile antes de lanzar la sesión
+# (source_profile, por defecto true en greetd(5)), así que profile.d le llega.
 cat > /etc/profile.d/bookos-minima.sh <<'EOF'
 export BOOKOS_TERMINAL=foot
 EOF
@@ -70,11 +72,11 @@ sed -i 's|^Exec=.*|Exec=foot /usr/local/bin/bookos-instalar|' /usr/share/applica
 set -euo pipefail
 # zram-generator-defaults viene en @core: con 512 MB es la diferencia entre
 # abrir una app más o que el OOM mate la sesión.
-for p in bookos-desktop sddm foot anaconda-tui zram-generator-defaults; do
+for p in bookos-desktop bookos-greeter greetd foot anaconda-tui zram-generator-defaults; do
     rpm -q "$p" >/dev/null 2>&1 || { echo "✗ falta en la edición mínima: $p"; exit 1; }
 done
 for p in firefox kwin python3-pyside6 qt6-qtwebengine kernel-devel gcc \
-         bookos-desktop-recovery bookos-welcome bookos-meta openssh-server; do
+         bookos-desktop-recovery bookos-welcome bookos-meta openssh-server sddm; do
     if rpm -q "$p" >/dev/null 2>&1; then
         echo "✗ la edición mínima no debe llevar $p (¿quién lo arrastra? dnf repoquery --installed --whatrequires $p)"; exit 1
     fi

@@ -445,19 +445,11 @@ systemctl enable bookos-firstboot-update.service 2>/dev/null || true
 # El servidor conserva el acceso de consola de edicion-servidor.ks.
 # Sin sangría dentro del if: los heredocs no la admiten.
 if rpm -q --quiet bookos-desktop; then
-# La edición mínima conserva SDDM; la completa usa el greeter propio.
-if rpm -q --quiet sddm; then
-# SDDM default theme (assuming bookos-branding installs theme files)
-mkdir -p /etc/sddm.conf.d
-cat > /etc/sddm.conf.d/bookos-theme.conf <<'EOF'
-[Theme]
-Current=bookos
-EOF
-fi
+# Las dos ediciones con escritorio (completa y mínima) usan el greeter propio.
 
-# Live session auto-login: boot STRAIGHT to the BookOS desktop, no SDDM prompt.
+# Live session auto-login: boot STRAIGHT to the BookOS desktop, no greeter prompt.
 # (The liveuser password is cleared in the "Live user" block at the end of %post;
-#  here we only write the SDDM autologin config.) Select an installed session;
+#  here we only write the greetd autologin config.) Select an installed session;
 # fail the compose rather than shipping an autologin target that cannot start.
 # zz- prefix so it wins over any other drop-in.
 select_live_session() {
@@ -483,14 +475,6 @@ cat > /etc/systemd/system/greetd.service.d/zz-bookos-live.conf <<'EOF'
 [Service]
 ExecStart=
 ExecStart=/usr/bin/greetd --config /etc/greetd/bookos-live.toml
-EOF
-else
-cat > /etc/sddm.conf.d/zz-live-autologin.conf <<EOF
-[Autologin]
-User=liveuser
-# SDDM expects the session id without the .desktop suffix.
-Session=${LIVE_SESSION%.desktop}
-Relogin=false
 EOF
 fi
 
@@ -918,15 +902,12 @@ systemctl enable snapper-cleanup.timer
 # Los snapshots de snapper siguen funcionando (BookOS Settings los usa antes de
 # cada actualización); lo que no hay es forma de arrancar uno desde GRUB.
 
-# Default to the graphical target + SDDM (the `services` line can't enable a
+# Default to the graphical target + greetd (the `services` line can't enable a
 # display-manager that isn't installed at parse time; do it here instead).
-# Sin SDDM (servidor) se queda en consola.
+# Sin greeter (servidor) se queda en consola.
 if rpm -q --quiet bookos-greeter; then
     systemctl set-default graphical.target
     systemctl enable --force greetd.service
-elif rpm -q --quiet sddm; then
-    systemctl set-default graphical.target 2>/dev/null || true
-    systemctl enable sddm.service 2>/dev/null || true
 else
     systemctl set-default multi-user.target
 fi
@@ -936,7 +917,7 @@ fi
 # copies the FINISHED /etc/skel (theme, autostart, launchers
 # service, lockscreen toggle) into the live home in one shot. No per-file
 # /home/liveuser copies, and nothing can be silently missed. Password cleared so
-# SDDM autologin (zz-live-autologin.conf above) drops straight to the desktop.
+# greetd autologin (bookos-live.toml above) drops straight to the desktop.
 if ! id liveuser >/dev/null 2>&1; then
     useradd -m -G wheel,audio,video -c "Live User" liveuser
 fi
@@ -1093,7 +1074,5 @@ matchpathcon -V -f "$contexts" \
     /usr/lib/systemd/systemd-resolved
 if rpm -q --quiet bookos-greeter; then
     matchpathcon -V -f "$contexts" /usr/bin/greetd /usr/libexec/bookos-greeter /usr/libexec/bookos-cage
-elif rpm -q --quiet sddm; then
-    matchpathcon -V -f "$contexts" /usr/bin/sddm
 fi
 %end

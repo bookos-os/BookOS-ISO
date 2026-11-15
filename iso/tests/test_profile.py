@@ -191,7 +191,9 @@ class EditionTests(unittest.TestCase):
 
     def test_minimal_edition_leaves_out_what_does_not_fit_in_512_mb(self):
         packages = self.packages("minima")
-        self.assertTrue({"bookos-desktop", "sddm", "foot", "anaconda-tui"} <= set(packages.packageList))
+        self.assertTrue({"bookos-desktop", "bookos-greeter", "greetd", "foot", "anaconda-tui"} <= set(packages.packageList))
+        self.assertNotIn("sddm", packages.packageList)
+        self.assertIn("sddm", packages.excludedList)
         self.assertFalse({"firefox", "kwin", "bookos-meta", "bookos-welcome", "bookos-desktop-recovery",
                           "bookos-settings", "bookos-shell", "kernel-devel", "anaconda"} & set(packages.packageList))
         self.assertIn("openssh-server", packages.excludedList)
