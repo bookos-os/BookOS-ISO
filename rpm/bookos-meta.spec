@@ -1,6 +1,6 @@
 Name:           bookos-meta
 Version:        0.7.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        BookOS umbrella package — pulls the full BookOS stack
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
@@ -11,7 +11,6 @@ BuildArch:      noarch
 # tema de sonidos 0.6.5 junto al metapaquete 0.7.1.
 Requires:       bookos-branding      >= 0.6.2-5
 Requires:       bookos-icons         >= 0.6.1-2
-Requires:       bookos-plasma-theme  >= 0.6.1-2
 Requires:       bookos-gtk-theme     >= 0.6.1
 Requires:       bookos-sounds        >= 0.6.5
 Requires:       bookos-cursors       >= 0.7.1
@@ -49,6 +48,8 @@ Requires:       bookos-keyring
 Obsoletes:      bookos-widgets < 0.6.2
 Obsoletes:      bookos-look-and-feel < 0.6.2
 Obsoletes:      bookos-desktop-defaults < 0.6.2
+# Solo coloreaba apps Qt de KDE (Dolphin, Partition Manager), que ya no van.
+Obsoletes:      bookos-plasma-theme < 0.6.1-3
 Requires:       firefox
 
 %description
@@ -61,6 +62,10 @@ This RPM contains no files — it only defines Requires.
 # (empty)
 
 %changelog
+* Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.7.1-3
+- Fuera bookos-plasma-theme (colores y Kvantum de las apps Qt de KDE): no
+  queda ninguna en la imagen. Se marca obsoleto para que se retire.
+
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.7.1-2
 - Ya no arrastra kde-partitionmanager: era la última app de KDE de la imagen
   y ninguna app de BookOS la abre.

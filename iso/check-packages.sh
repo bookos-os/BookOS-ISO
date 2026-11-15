@@ -38,7 +38,7 @@ tar --exclude='./build' --exclude='./.git' --transform "s,^\.,$cursors," \
 # Temas, huella, audio y asistente: antes se tomaban ya construidos del
 # servidor. Desde que se vació (2026-09-24) todo sale de aquí, del código, para
 # que la ISO se pueda rehacer desde cero y lo probado sea lo que se publica.
-bash "$project/rpm/collect-themes.sh" "$(spec_version bookos-plasma-theme)"
+bash "$project/rpm/collect-themes.sh" "$(spec_version bookos-gtk-theme)"
 bash "$project/rpm/collect-galaxybook-fixes.sh" "$(spec_version bookos-galaxybook-audio)"
 libfprint="libfprint-bookos-$(spec_version libfprint-bookos)"
 tar --exclude='./build' --exclude='./.git' --transform "s,^\.,$libfprint," \
@@ -59,7 +59,7 @@ tar --exclude='./build' --exclude='./.git' --transform "s,^\.,$welcome," \
     -czf "$RPM_TOPDIR/SOURCES/$welcome.tar.gz" -C /sources/BookOS-Welcome .
 specs=()
 for package in bookos-branding bookos-desktop-integration bookos-desktop bookos-meta bookos-keyring bookos-icons \
-               bookos-plasma-theme bookos-gtk-theme bookos-sounds bookos-cursors bookos-galaxybook-audio libfprint-bookos; do
+               bookos-gtk-theme bookos-sounds bookos-cursors bookos-galaxybook-audio libfprint-bookos; do
     specs+=("$project/rpm/$package.spec")
 done
 # Welcome enlaza Qt con versión de símbolo (Qt_6.11…). Se compila contra el Qt

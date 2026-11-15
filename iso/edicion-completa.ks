@@ -60,14 +60,13 @@ bookos-welcome
 # Missing applications fail dependency resolution. The final post section
 # also validates the resulting rootfs and desktop integration.
 __BOOKOS_APPS__
-# Iconos, colores/Kvantum de las apps Qt y tema GTK.
+# Iconos y tema GTK.
 bookos-icons
-bookos-plasma-theme
 bookos-gtk-theme
 # Tema de sonido: la sesión lo pone como tema GTK y el compositor suena con él.
 bookos-sounds
 bookos-cursors
-# ServiceMenus de Dolphin (terminal / color de carpeta) y bookos-livestate.
+# Apps por defecto, lanzador de terminal y limpieza de restos del live.
 bookos-desktop-integration
 
 # ── Samsung Galaxy Book hardware enablement ─────────────────────────────────
