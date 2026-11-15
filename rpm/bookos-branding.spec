@@ -1,14 +1,11 @@
 Name:           bookos-branding
 Version:        0.6.2
-Release:        9%{?dist}
-Summary:        BookOS branding (logos, wallpapers, SDDM/Plymouth themes)
+Release:        10%{?dist}
+Summary:        BookOS branding (logos, wallpapers, Plymouth/GRUB themes)
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
 BuildArch:      noarch
 Source0:        %{name}-%{version}.tar.gz
-# Sin Requires: sddm. El tema de SDDM es un directorio más; quien instala SDDM
-# es bookos-meta (y el kickstart de cada edición con escritorio). Pedirlo aquí
-# metía Qt y SDDM en la edición servidor, que no tiene pantalla gráfica.
 Requires:       plymouth
 
 Provides:       system-logos
@@ -60,10 +57,6 @@ install -m644 wallpapers/Dark/*.png  %{buildroot}/usr/share/wallpapers/BookOS/Da
 # enseña los fondos como recuadros vacíos.
 install -m644 wallpapers/Light/*.svg %{buildroot}/usr/share/wallpapers/BookOS/Light/
 install -m644 wallpapers/Dark/*.svg  %{buildroot}/usr/share/wallpapers/BookOS/Dark/
-
-# SDDM theme
-install -dm755 %{buildroot}/usr/share/sddm/themes/bookos
-cp -r sddm-theme/* %{buildroot}/usr/share/sddm/themes/bookos/
 
 # Plymouth boot splash
 install -dm755 %{buildroot}/usr/share/plymouth/themes/bookos
@@ -476,7 +469,6 @@ chmod 755 %{buildroot}/etc/grub.d/35_bookos_bls
 /usr/share/pixmaps/bookos.svg
 /usr/share/pixmaps/bookos.png
 /usr/share/backgrounds/bookos/
-/usr/share/sddm/themes/bookos/
 /usr/share/plymouth/themes/bookos/
 # Tema del menú de arranque. En /boot y no en /usr/share porque GRUB lo lee
 # antes de montar la raíz (ver el %install).
@@ -548,6 +540,10 @@ true
 /usr/libexec/bookos-apply-identity 2>/dev/null || true
 
 %changelog
+* Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-10
+- Fuera el tema de SDDM: ninguna edición instala ya SDDM (la completa y la
+  mínima entran con bookos-greeter sobre greetd).
+
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-9
 - Fuera los paquetes de fondos del selector de Plasma (/usr/share/wallpapers/
   BookOS-*) y el QML de la pantalla de bloqueo de Plasma: la imagen ya no lleva

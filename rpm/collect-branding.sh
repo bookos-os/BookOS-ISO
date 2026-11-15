@@ -10,7 +10,7 @@ VERSION="${1:-0.6}"
 # Repo root = two levels up from this script (…/BookOS/BookOS-ISO/rpm → …/BookOS)
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 STAGE="$(mktemp -d)/bookos-branding-${VERSION}"
-mkdir -p "$STAGE"/{logos,wallpapers,sddm-theme,plymouth-theme,grub-theme,anaconda,fonts}
+mkdir -p "$STAGE"/{logos,wallpapers,plymouth-theme,grub-theme,anaconda,fonts}
 
 say(){ printf '  %s\n' "$*"; }
 warn(){ printf '  ⚠ %s\n' "$*" >&2; }
@@ -51,14 +51,6 @@ EXTRA_WP="${EXTRA_WALLPAPERS:-/home/evelyn/Descargas/Wallpapers}"
 if [ -d "$EXTRA_WP" ] && compgen -G "$EXTRA_WP/*.png" >/dev/null; then
     cp -f "$EXTRA_WP"/*.png "$STAGE/wallpapers/"
     say "wallpapers: + $(ls "$EXTRA_WP"/*.png | wc -l) extra PNGs (from $EXTRA_WP)"
-fi
-
-# ── SDDM theme (login screen) ───────────────────────────────────────────
-if [ -d "$ROOT/BookOS-SDDM/theme-sddm/bookos" ]; then
-    cp -r "$ROOT/BookOS-SDDM/theme-sddm/bookos/." "$STAGE/sddm-theme/"
-    say "sddm-theme: copied"
-else
-    warn "no SDDM theme found"
 fi
 
 # ── Plymouth boot splash ────────────────────────────────────────────────
