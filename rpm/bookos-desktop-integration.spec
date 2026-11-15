@@ -1,32 +1,27 @@
 Name:           bookos-desktop-integration
 Version:        0.6.1
 # Release (no Version) sube con los añadidos: bookos-meta pinea `= %%{version}`.
-Release:        11%{?dist}
-Summary:        BookOS desktop integration — ServiceMenus (terminal, folder colors), default apps, WebKit env
+Release:        12%{?dist}
+Summary:        BookOS desktop integration — default apps, terminal launcher, live cleanup
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
 BuildArch:      noarch
 # Tarball topdir bookos-desktop-integration-%%{version}/ with:
-#   bin/ servicemenus/ applications/ xdg/ environment/ cleanup/
+#   bin/ applications/ xdg/ cleanup/
 Source0:        %{name}-%{version}.tar.gz
 
-# Terminal ServiceMenu prefers bookos-shell, falls back to konsole.
+# bookos-terminal.desktop abre bookos-shell.
 Requires:       bookos-shell
-# Folder colors reuse Papirus folder-<color> icons (already pulled by bookos-icons).
-Requires:       papirus-icon-theme
 # Desde 0.6.1-9 sin runners de KRunner, gestos (libinput-gestures) ni Live
 # States: solo servían a Plasma, que ya no va en BookOS; los gestos los hace
 # bookos-comp. La regla udev de los gestos daba a cualquier app de la sesión
 # lectura directa de /dev/input (teclado incluido) y se va con ellos.
 
 %description
-BookOS integration bits for KDE apps that stay in BookOS (Dolphin):
+BookOS integration bits:
 
- * ServiceMenus (right-click on a folder in Dolphin):
-     - "Abrir terminal aquí"  -> bookos-shell or konsole in that folder
-     - "Color de carpeta"     -> writes .directory Icon=folder-<color> (Papirus)
- * Default apps (terminal wrapper, mimeapps) and the WebKitGTK environment
-   that Tauri apps need on Wayland.
+ * Default apps (terminal wrapper, mimeapps).
+ * Firstboot cleanup of live leftovers on existing installs.
 
 Pulled by bookos-meta so it tracks the release version.
 
@@ -37,11 +32,6 @@ Pulled by bookos-meta so it tracks the release version.
 # helper scripts
 install -dm755 %{buildroot}%{_bindir}
 install -m755 bin/bookos-open-terminal.sh   %{buildroot}%{_bindir}/bookos-open-terminal.sh
-install -m755 bin/bookos-folder-color.sh    %{buildroot}%{_bindir}/bookos-folder-color.sh
-
-# Dolphin / FolderView ServiceMenus
-install -dm755 %{buildroot}%{_datadir}/kio/servicemenus
-install -m644 servicemenus/*.desktop        %{buildroot}%{_datadir}/kio/servicemenus/
 
 # Apps por defecto BookOS: terminal wrapper (Ctrl+Alt+T) + mimeapps del sistema
 install -Dm644 applications/bookos-terminal.desktop %{buildroot}%{_datadir}/applications/bookos-terminal.desktop
@@ -73,14 +63,17 @@ ln -sf %{_prefix}/lib/systemd/system/bookos-live-cleanup.service \
 
 %files
 %{_bindir}/bookos-open-terminal.sh
-%{_bindir}/bookos-folder-color.sh
-%{_datadir}/kio/servicemenus/bookos-open-terminal.desktop
-%{_datadir}/kio/servicemenus/bookos-folder-color.desktop
 %{_libexecdir}/bookos-live-cleanup
 %{_prefix}/lib/systemd/system/bookos-live-cleanup.service
 %{_datadir}/applications/bookos-terminal.desktop
 %config(noreplace) /etc/xdg/mimeapps.list
 %changelog
+* Sun Nov 15 2026 BookOS <josrebe333@gmail.com> - 0.6.1-12
+- Fuera los ServiceMenus de Dolphin (abrir terminal, color de carpeta) y
+  bookos-folder-color.sh: Dolphin ya no va en BookOS.
+- bookos-open-terminal.sh ya no cae a konsole: bookos-shell es dependencia.
+- Ya no pide papirus-icon-theme: solo lo usaba el color de carpeta.
+
 * Sun Nov 15 2026 BookOS <josrebe333@gmail.com> - 0.6.1-11
 - Fuera WEBKIT_DISABLE_DMABUF_RENDERER global: dejaba las apps Tauri en
   negro y repintando solo bajo el cursor.
