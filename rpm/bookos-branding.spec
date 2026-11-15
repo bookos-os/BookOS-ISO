@@ -1,6 +1,6 @@
 Name:           bookos-branding
 Version:        0.6.2
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        BookOS branding (logos, wallpapers, Plymouth/GRUB themes)
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
@@ -540,6 +540,11 @@ true
 /usr/libexec/bookos-apply-identity 2>/dev/null || true
 
 %changelog
+* Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-11
+- Menú de GRUB nuevo: el diálogo de la HIG sobre el fondo azul desenfocado,
+  con la cuenta atrás como frase y chips de teclado. Fuera logo.png y
+  label_*.png del tema.
+
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-10
 - Fuera el tema de SDDM: ninguna edición instala ya SDDM (la completa y la
   mínima entran con bookos-greeter sobre greetd).
