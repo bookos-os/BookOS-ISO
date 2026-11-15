@@ -273,8 +273,12 @@ for e in /boot/loader/entries/*.conf; do
     kver="$(sed -n 's/^version[[:space:]]*//p' "$e" | head -n1)"
     # Sin `version` no se puede clasificar la entrada; mejor no tocarla.
     [ -n "$kver" ] || continue
+    # Clase propia para la de rescate: el tema de GRUB le da su propio icono
+    # (bookos-rescate.png, naranja) para distinguirla de un vistazo.
+    clase=bookos
     if [ "${kver#0-rescue-}" != "$kver" ]; then
         title="$NAME (rescate)"
+        clase=bookos-rescate
     elif [ -n "$NEWEST" ] && [ "$kver" = "$NEWEST" ]; then
         title="$NAME"
     else
@@ -292,7 +296,7 @@ for e in /boot/loader/entries/*.conf; do
         title="$NAME (versión anterior $short)"
     fi
     sed -i -e "s|^title[[:space:]].*|title $title|" \
-           -e "s|^grub_class[[:space:]].*|grub_class bookos|" \
+           -e "s|^grub_class[[:space:]].*|grub_class $clase|" \
            "$e" 2>/dev/null || true
 done
 
@@ -541,9 +545,11 @@ true
 
 %changelog
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-11
-- Menú de GRUB nuevo, con aire de macOS: el fondo azul nítido, un panel de
-  cristal con la lista de sistemas y una fila de teclas abajo. Fuera logo.png
-  y label_*.png del tema.
+- Menú de GRUB nuevo, al estilo del selector de arranque de macOS: iconos
+  grandes sobre el fondo azul desenfocado y la cuenta atrás abajo. Temas para
+  720p, 1080p, 2K y HiDPI. Fuera logo.png y label_*.png.
+- La entrada de rescate lleva la clase bookos-rescate y su propio icono
+  naranja.
 
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-10
 - Fuera el tema de SDDM: ninguna edición instala ya SDDM (la completa y la
