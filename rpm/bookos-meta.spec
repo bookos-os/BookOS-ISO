@@ -1,6 +1,6 @@
 Name:           bookos-meta
 Version:        0.7.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        BookOS umbrella package — pulls the full BookOS stack
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
@@ -50,7 +50,6 @@ Obsoletes:      bookos-widgets < 0.6.2
 Obsoletes:      bookos-look-and-feel < 0.6.2
 Obsoletes:      bookos-desktop-defaults < 0.6.2
 Requires:       firefox
-Requires:       kde-partitionmanager
 
 %description
 Umbrella package for the BookOS desktop. Installing or upgrading bookos-meta
@@ -62,6 +61,10 @@ This RPM contains no files — it only defines Requires.
 # (empty)
 
 %changelog
+* Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.7.1-2
+- Ya no arrastra kde-partitionmanager: era la última app de KDE de la imagen
+  y ninguna app de BookOS la abre.
+
 * Mon Oct 26 2026 BookOS <packages@bookos.es> - 0.7.1-1
 - Todas las aplicaciones propias, escritorio actual y acceso con greetd.
 - Los recursos conservan sus versiones propias; sonidos exige el tema actual.

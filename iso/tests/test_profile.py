@@ -61,7 +61,7 @@ class ProfileTests(unittest.TestCase):
                 raw = profile.render(channel)
                 handler = profile.validate(raw)
                 packages = set(handler.packages.packageList)
-                self.assertTrue({"bookos-shell", "bookos-player", "bookos-clock", "bookos-notepad", "bookos-calc", "bookos-settings", "bookos-store", "bookos-welcome", "bookos-new", "bookos-explorer", "bookos-desktop", "firefox", "kde-partitionmanager", "bookos-greeter", "greetd", "bookos-viewer", "bookos-voicerecorder", "bookos-system-monitor", "bookos-fonts", "bookos-audio", "bookos-browser", "bookos-connect", "bookos-lumina", "bookos-teclas", "bookos-camera", "bookos-calendar", "bookos-cursors"} <= packages)
+                self.assertTrue({"bookos-shell", "bookos-player", "bookos-clock", "bookos-notepad", "bookos-calc", "bookos-settings", "bookos-store", "bookos-welcome", "bookos-new", "bookos-explorer", "bookos-desktop", "firefox", "bookos-greeter", "greetd", "bookos-viewer", "bookos-voicerecorder", "bookos-system-monitor", "bookos-fonts", "bookos-audio", "bookos-browser", "bookos-connect", "bookos-lumina", "bookos-teclas", "bookos-camera", "bookos-calendar", "bookos-cursors"} <= packages)
                 self.assertFalse({"konsole", "dolphin", "sddm", "kwin", "bookos-desktop-recovery", "openssh-server"} & packages)
                 self.assertTrue(handler.packages.excludeWeakdeps)
                 self.assertFalse(handler.packages.handleMissing)

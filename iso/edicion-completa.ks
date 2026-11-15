@@ -85,7 +85,6 @@ alsa-sof-firmware
 
 # Firefox proporciona el motor de Aether y la WebUI del instalador.
 firefox
-kde-partitionmanager
 
 # ── BookOS debloat ──────────────────────────────────────────────────────────
 # Apps/utilidades KDE sustituidas por las de BookOS o innecesarias para el
@@ -174,7 +173,7 @@ systemctl enable dkms.service 2>/dev/null || true
 set -euo pipefail
 for p in bookos-meta bookos-desktop bookos-greeter greetd bookos-shell \
          bookos-desktop-integration bookos-welcome bookos-icons bookos-cursors bookos-sounds \
-         __BOOKOS_APPS_SH__ firefox kde-partitionmanager; do
+         __BOOKOS_APPS_SH__ firefox; do
     rpm -q "$p" >/dev/null 2>&1 || { echo "✗ paquete BookOS crítico ausente: $p (¿sin publicar en el repo?)"; exit 1; }
 done
 _welcome="$(rpm -q --qf '%{VERSION}-%{RELEASE}' bookos-welcome)"
