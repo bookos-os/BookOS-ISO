@@ -10,7 +10,7 @@ VERSION="${1:-0.6}"
 # Repo root = two levels up from this script (…/BookOS/BookOS-ISO/rpm → …/BookOS)
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 STAGE="$(mktemp -d)/bookos-branding-${VERSION}"
-mkdir -p "$STAGE"/{logos,wallpapers,sddm-theme,plymouth-theme,grub-theme,lockscreen,anaconda,fonts}
+mkdir -p "$STAGE"/{logos,wallpapers,sddm-theme,plymouth-theme,grub-theme,anaconda,fonts}
 
 say(){ printf '  %s\n' "$*"; }
 warn(){ printf '  ⚠ %s\n' "$*" >&2; }
@@ -60,34 +60,6 @@ if [ -d "$ROOT/BookOS-SDDM/theme-sddm/bookos" ]; then
 else
     warn "no SDDM theme found"
 fi
-
-# ── Lockscreen QML ──────────────────────────────────────────────────────
-# bookos-branding es el ÚNICO dueño de /usr/share/bookos-settings/lockscreen/.
-# bookos-settings los empaquetaba también, y en cuanto los dos dejaron de salir
-# del mismo commit sus copias divergieron: rpm solo tolera un fichero duplicado
-# si es byte a byte idéntico, así que la transacción entera de la ISO abortaba
-# con "The transaction process has ended with errors".
-EXTRA_QML="$ROOT/BookOS-Settings/src-tauri/extra"
-if compgen -G "$EXTRA_QML/lockscreen/*.qml" >/dev/null; then
-    cp "$EXTRA_QML"/lockscreen/*.qml "$STAGE/lockscreen/"
-    say "lockscreen: copied QML"
-else
-    warn "no lockscreen QML found"
-fi
-
-# Los widgets (batería/tiempo/fecha) son EL MISMO componente que usa el tema
-# SDDM, parametrizado por propiedades, y por eso viven en sddm-theme/ en vez de
-# duplicarse en lockscreen/: dos copias divergen en cuanto se toca una.
-# LockScreenUi.qml instancia GreeterWidgets{}, y QML resuelve los componentes por
-# nombre de fichero DENTRO DEL MISMO DIRECTORIO — sin estos cuatro, el lockscreen
-# no carga. Se aborta en vez de avisar: publicar un lockscreen que no arranca es
-# peor que no publicar nada.
-for w in GreeterWidgets WxIcon DeviceIcon GlyphIcon; do
-    src="$EXTRA_QML/sddm-theme/$w.qml"
-    [ -f "$src" ] || { warn "falta $src — el lockscreen no cargaría sin él"; exit 1; }
-    cp -f "$src" "$STAGE/lockscreen/"
-done
-say "lockscreen: + widgets compartidos con el tema SDDM"
 
 # ── Plymouth boot splash ────────────────────────────────────────────────
 # NOTE: BookOS-Loading-System currently holds a Plasma *splash* (look-and-feel

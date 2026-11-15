@@ -1,6 +1,6 @@
 Name:           bookos-branding
 Version:        0.6.2
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        BookOS branding (logos, wallpapers, SDDM/Plymouth themes)
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
@@ -50,9 +50,8 @@ install -dm755 %{buildroot}/usr/share/backgrounds/bookos
 cp -r wallpapers/* %{buildroot}/usr/share/backgrounds/bookos/
 
 # El compositor de bookos-desktop busca el fondo en
-# /usr/share/wallpapers/BookOS/{Light,Dark}/<familia>[_dark].png (fondo.rs), que
-# NO es el formato de paquete de Plasma de más abajo (BookOS-Blue/contents/…).
-# Sin esta copia, el escritorio nuevo no encuentra ningún fondo instalado.
+# /usr/share/wallpapers/BookOS/{Light,Dark}/<familia>[_dark].png (fondo.rs).
+# Sin esta copia, el escritorio no encuentra ningún fondo instalado.
 install -dm755 %{buildroot}/usr/share/wallpapers/BookOS/Light
 install -dm755 %{buildroot}/usr/share/wallpapers/BookOS/Dark
 install -m644 wallpapers/Light/*.png %{buildroot}/usr/share/wallpapers/BookOS/Light/
@@ -61,29 +60,6 @@ install -m644 wallpapers/Dark/*.png  %{buildroot}/usr/share/wallpapers/BookOS/Da
 # enseña los fondos como recuadros vacíos.
 install -m644 wallpapers/Light/*.svg %{buildroot}/usr/share/wallpapers/BookOS/Light/
 install -m644 wallpapers/Dark/*.svg  %{buildroot}/usr/share/wallpapers/BookOS/Dark/
-
-# Paquetes de wallpaper para el SELECTOR de Plasma (/usr/share/wallpapers).
-# Los archivos sueltos de /usr/share/backgrounds NO salen en el selector —
-# por eso solo se veia el azul. Cada paquete lleva la variante clara como
-# images/ y la oscura como images_dark/ (Plasma 6 cambia solo con el tema).
-for lp in wallpapers/Light/*.png; do
-    name=$(basename "$lp" .png)
-    Name="$(tr '[:lower:]' '[:upper:]' <<< ${name:0:1})${name:1}"
-    pkg=%{buildroot}/usr/share/wallpapers/BookOS-$Name
-    install -Dm644 "$lp" "$pkg/contents/images/2880x1800.png"
-    [ -f "wallpapers/Dark/${name}_dark.png" ] &&         install -Dm644 "wallpapers/Dark/${name}_dark.png" "$pkg/contents/images_dark/2880x1800.png"
-    install -Dm644 "$lp" "$pkg/contents/screenshot.png"
-    cat > "$pkg/metadata.json" <<METAEOF
-{
-    "KPlugin": {
-        "Id": "BookOS-$Name",
-        "Name": "BookOS $Name",
-        "License": "LicenseRef-BookOS",
-        "Authors": [{ "Name": "BookOS" }]
-    }
-}
-METAEOF
-done
 
 # SDDM theme
 install -dm755 %{buildroot}/usr/share/sddm/themes/bookos
@@ -102,10 +78,6 @@ if [ -f grub-theme/theme.txt ]; then
     install -dm755 %{buildroot}/boot/grub2/themes/bookos
     cp -r grub-theme/* %{buildroot}/boot/grub2/themes/bookos/
 fi
-
-# KDE Plasma lockscreen QML (staged; activated by bookos-settings toggle)
-install -dm755 %{buildroot}/usr/share/bookos-settings/lockscreen
-cp lockscreen/*.qml %{buildroot}/usr/share/bookos-settings/lockscreen/
 
 # Cockpit lo busca por el ID de os-release (bookos). Ver
 # BookOS-ISO/rpm/cockpit-branding/branding.css.
@@ -499,7 +471,6 @@ chmod 755 %{buildroot}/etc/grub.d/35_bookos_bls
 /usr/share/pixmaps/bookos-install.svg
 /usr/share/fonts/bookos-nunito/
 %config(noreplace) /etc/fonts/conf.d/60-bookos-snpro-alias.conf
-/usr/share/wallpapers/BookOS-*/
 /usr/share/wallpapers/BookOS/
 /usr/share/icons/hicolor/scalable/apps/start-here.svg
 /usr/share/pixmaps/bookos.svg
@@ -510,7 +481,6 @@ chmod 755 %{buildroot}/etc/grub.d/35_bookos_bls
 # Tema del menú de arranque. En /boot y no en /usr/share porque GRUB lo lee
 # antes de montar la raíz (ver el %install).
 /boot/grub2/themes/bookos/
-/usr/share/bookos-settings/lockscreen/
 /usr/share/anaconda/bookos/
 /usr/share/anaconda/product.d/bookos.conf
 /usr/share/anaconda/profile.d/bookos.conf
@@ -578,6 +548,11 @@ true
 /usr/libexec/bookos-apply-identity 2>/dev/null || true
 
 %changelog
+* Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-9
+- Fuera los paquetes de fondos del selector de Plasma (/usr/share/wallpapers/
+  BookOS-*) y el QML de la pantalla de bloqueo de Plasma: la imagen ya no lleva
+  Plasma. El escritorio lee los fondos de /usr/share/wallpapers/BookOS/.
+
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-8
 - Instala los SVG de los fondos: son las miniaturas de Apariencia.
 - 35_bookos_bls arranca directamente el kernel más nuevo del otro Linux en vez
