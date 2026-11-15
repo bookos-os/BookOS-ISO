@@ -541,9 +541,9 @@ true
 
 %changelog
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-11
-- Menú de GRUB nuevo, al estilo del selector de arranque de Apple: los
-  sistemas con iconos grandes sobre el fondo azul desenfocado, el logo arriba
-  y la cuenta atrás como una frase discreta. Fuera label_*.png del tema.
+- Menú de GRUB nuevo, con aire de macOS: el fondo azul nítido, un panel de
+  cristal con la lista de sistemas y una fila de teclas abajo. Fuera logo.png
+  y label_*.png del tema.
 
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-10
 - Fuera el tema de SDDM: ninguna edición instala ya SDDM (la completa y la
