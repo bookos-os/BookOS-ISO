@@ -1,5 +1,5 @@
 Name:           bookos-sounds
-Version:        0.6.5
+Version:        0.7.0
 Release:        1%{?dist}
 Summary:        BookOS sound theme
 License:        LicenseRef-BookOS
@@ -14,7 +14,7 @@ Requires:       sound-theme-freedesktop
 
 %description
 The BookOS XDG sound theme: notifications, lock and unlock, screenshot,
-volume, charger, warning and error, login and logout. The BookOS session
+volume, charger, battery, devices, warning and error, login and logout. The BookOS session
 selects it as the GTK sound theme when it is installed, and the compositor
 plays from it directly.
 
@@ -30,6 +30,16 @@ install -m644 tema/stereo/*.oga %{buildroot}/usr/share/sounds/bookos/stereo/
 /usr/share/sounds/bookos/
 
 %changelog
+* Wed Nov 25 2026 BookOS <packages@bookos.es> - 0.7.0-1
+- New theme, all sounds original DSP synthesis (bookos-sounds/prototipos/ronda5,
+  chosen by ear): replaces screen-lock, screen-unlock and screen-capture, which
+  were parametric resyntheses of Samsung recordings, and power-plug, which
+  imitated ChargingStarted
+- New events: battery-low, complete, device-added, bell
+- Drops battery-plugged (nothing asks for it); login 1.2 s instead of 4.5 s
+- Peak ceiling -1 dBTP measured on the decoded Vorbis, levels by BS.1770
+  momentary max per event
+
 * Tue Oct 20 2026 BookOS <packages@bookos.es> - 0.6.5-1
 - 6 dB louder across the theme (-18 LUFS, peak ceiling -1 dBFS); screenshot
   12 dB (-15 LUFS, like lock). The Samsung references sit at -13/-16 LUFS and

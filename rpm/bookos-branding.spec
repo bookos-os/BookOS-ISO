@@ -1,6 +1,6 @@
 Name:           bookos-branding
-Version:        0.6.2
-Release:        11%{?dist}
+Version:        0.7.0
+Release:        1%{?dist}
 Summary:        BookOS branding (logos, wallpapers, Plymouth/GRUB themes)
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
@@ -46,17 +46,17 @@ fi
 install -dm755 %{buildroot}/usr/share/backgrounds/bookos
 cp -r wallpapers/* %{buildroot}/usr/share/backgrounds/bookos/
 
-# El compositor de bookos-desktop busca el fondo en
-# /usr/share/wallpapers/BookOS/{Light,Dark}/<familia>[_dark].png (fondo.rs).
-# Sin esta copia, el escritorio no encuentra ningún fondo instalado.
-install -dm755 %{buildroot}/usr/share/wallpapers/BookOS/Light
-install -dm755 %{buildroot}/usr/share/wallpapers/BookOS/Dark
-install -m644 wallpapers/Light/*.png %{buildroot}/usr/share/wallpapers/BookOS/Light/
-install -m644 wallpapers/Dark/*.png  %{buildroot}/usr/share/wallpapers/BookOS/Dark/
-# Los SVG son las miniaturas de Apariencia (fondos.rs): sin ellos la tarjeta
-# enseña los fondos como recuadros vacíos.
-install -m644 wallpapers/Light/*.svg %{buildroot}/usr/share/wallpapers/BookOS/Light/
-install -m644 wallpapers/Dark/*.svg  %{buildroot}/usr/share/wallpapers/BookOS/Dark/
+# El escritorio, el compositor y Ajustes leen cada versión de
+# /usr/share/wallpapers/BookOS/<versión>/Wallpapers-<versión>/{Light,Dark}.
+# Solo PNG, WebP y SVG; la 0.7 trae PNG y SVG.
+for d in wallpapers/*/Wallpapers-*; do
+    for variante in Light Dark; do
+        dest=%{buildroot}/usr/share/wallpapers/BookOS/${d#wallpapers/}/$variante
+        install -dm755 "$dest"
+        find "$d/$variante" -maxdepth 1 -type f \( -name '*.png' -o -name '*.webp' -o -name '*.svg' \) \
+            -exec install -m644 -t "$dest/" {} +
+    done
+done
 
 # Plymouth boot splash
 install -dm755 %{buildroot}/usr/share/plymouth/themes/bookos
@@ -544,6 +544,10 @@ true
 /usr/libexec/bookos-apply-identity 2>/dev/null || true
 
 %changelog
+* Fri Nov 27 2026 BookOS <packages@bookos.es> - 0.7.0-1
+- Fondos de la 0.7: Albera, Golden natural, Albera cala, Albera duna y
+  Albera ladera, cada uno en PNG y SVG, claro y oscuro.
+
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.6.2-11
 - Menú de GRUB nuevo, al estilo del selector de arranque de macOS: iconos
   grandes sobre el fondo azul desenfocado y la cuenta atrás abajo. Temas para

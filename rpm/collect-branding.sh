@@ -34,23 +34,18 @@ else
 fi
 
 # ── Wallpapers ──────────────────────────────────────────────────────────
-# Pick the highest-versioned Wallpapers-* dir (was hardcoded to 1.0, but the
-# repo ships Wallpapers-0.6); fall back to a bare Wallpapers/ if present.
-WP_DIR="$(ls -d "$ROOT"/BookOS-Wallpapers/Wallpapers-* 2>/dev/null | sort -V | tail -n1)"
-[ -d "$WP_DIR" ] || WP_DIR="$ROOT/BookOS-Wallpapers/Wallpapers"
-if [ -d "$WP_DIR" ]; then
-    cp -r "$WP_DIR/." "$STAGE/wallpapers/"
-    say "wallpapers: copied Dark + Light (from $(basename "$WP_DIR"))"
+# Todas las versiones, cada una en <versión>/Wallpapers-<versión>: como en
+# macOS, la galería enseña la actual y detrás las anteriores.
+WP_DIRS=("$ROOT"/BookOS-Wallpapers/*/Wallpapers-*)
+if [ -d "${WP_DIRS[0]}" ]; then
+    for d in "${WP_DIRS[@]}"; do
+        rel="${d#"$ROOT"/BookOS-Wallpapers/}"
+        mkdir -p "$STAGE/wallpapers/$rel"
+        cp -r "$d/." "$STAGE/wallpapers/$rel/"
+        say "wallpapers: $rel"
+    done
 else
     warn "no wallpapers dir found"
-fi
-# Extra wallpaper set (the blue/ember/pine/purple dark+light PNGs). Override the
-# location with EXTRA_WALLPAPERS=/path. These get shipped alongside the repo set
-# in /usr/share/backgrounds/bookos/ and are what the default desktop points at.
-EXTRA_WP="${EXTRA_WALLPAPERS:-/home/evelyn/Descargas/Wallpapers}"
-if [ -d "$EXTRA_WP" ] && compgen -G "$EXTRA_WP/*.png" >/dev/null; then
-    cp -f "$EXTRA_WP"/*.png "$STAGE/wallpapers/"
-    say "wallpapers: + $(ls "$EXTRA_WP"/*.png | wc -l) extra PNGs (from $EXTRA_WP)"
 fi
 
 # ── Plymouth boot splash ────────────────────────────────────────────────

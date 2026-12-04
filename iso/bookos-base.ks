@@ -3,10 +3,11 @@
 # from edicion-<completa|minima|servidor>.ks, which profile.py inserts in the
 # «Edición» block below.
 
-# Primary locale = Spanish (BookOS target market): the live session AND the
-# Anaconda installer boot in Spanish. --addsupport keeps extra locales
-# installed so the installer language list offers them too.
-lang es_ES.UTF-8 --addsupport=en_US.UTF-8
+# Primary locale = English: the live session AND the Anaconda installer boot
+# in English. --addsupport keeps Spanish installed so the installer language
+# list still offers it. El teclado y la zona horaria de abajo siguen en español
+# a propósito: son del portátil, no del idioma de la interfaz.
+lang en_US.UTF-8 --addsupport=es_ES.UTF-8
 keyboard --vckeymap=es --xlayouts='es'
 # Default sensato para es_ES; la página de fecha/hora del WebUI queda VISIBLE
 # (es la única que BookOS Welcome no cubre) por si el usuario está en otra zona.
@@ -813,10 +814,11 @@ systemctl enable bookos-live-cleanup.service 2>/dev/null || \
     ln -sf /etc/systemd/system/bookos-live-cleanup.service \
         /etc/systemd/system/multi-user.target.wants/bookos-live-cleanup.service
 
-# ── Idioma: forzar español de forma explícita ───────────────────────────────
+# ── Idioma: forzar inglés de forma explícita ────────────────────────────────
 # La directiva `lang` de kickstart no siempre llega a la sesión live (livesys
-# puede pisar locale.conf) — se vio la ISO del 4-jul en inglés pese a lang es_ES.
-echo 'LANG=es_ES.UTF-8' > /etc/locale.conf
+# puede pisar locale.conf): la ISO del 4-jul salió en inglés pese a lang es_ES,
+# así que se escribe a mano también ahora.
+echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 # ── FIX arranque: dracut 108 + systemd 259 pierde systemd-sysroot-fstab-check ─
 # En systemd 259 /usr/lib/systemd/systemd-sysroot-fstab-check pasó a ser un
 # SYMLINK a system-generators/systemd-fstab-generator. dracut-install (dracut
