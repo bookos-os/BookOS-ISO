@@ -302,6 +302,60 @@ WantedBy=multi-user.target
 UNIT
 systemctl enable bookos-hostname.service 2>/dev/null || true
 
+# ── Privacidad ──────────────────────────────────────────────────────────────
+# BookOS no recoge nada. Lo que sigue apaga lo que la base de Fedora y Firefox
+# traen encendido por su cuenta. Comprobado en podman fedora:44 (2026-12-11).
+#
+# countme: dnf manda una vez por semana a los mirrors de Fedora un contador con
+# la edad del sistema. Un override con comodín lo apaga en todos los repos,
+# también en los .repo que traiga una actualización de fedora-repos
+# (`dnf5 --dump-repo-config=fedora` pasa de countme = 1 a 0).
+mkdir -p /etc/dnf/repos.override.d
+cat > /etc/dnf/repos.override.d/80-bookos-privacidad.repo <<'EOF'
+[*]
+countme=0
+EOF
+
+# Firefox (y Aether, que usa su motor): sin telemetría, estudios ni contenido
+# patrocinado. En /etc y no en /usr/lib64/firefox/distribution para que una
+# actualización del paquete no lo pise. Nombres comprobados en
+# firefox-admin-docs.mozilla.org; Firefox 162 en F44.
+mkdir -p /etc/firefox/policies
+cat > /etc/firefox/policies/policies.json <<'EOF'
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisableFeedbackCommands": true,
+    "FirefoxHome": { "SponsoredTopSites": false, "SponsoredStories": false },
+    "FirefoxSuggest": { "SponsoredSuggestions": false, "OnlineEnabled": false },
+    "UserMessaging": {
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "MoreFromMozilla": false,
+      "SkipOnboarding": true
+    }
+  }
+}
+EOF
+
+# Red: MAC propia y estable por red Wi-Fi (no sigue al equipo de una red a
+# otra) y direcciones IPv6 temporales. La MAC no cambia en cada conexión para
+# no romper redes que la registran una vez.
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/90-bookos-privacidad.conf <<'EOF'
+[connection]
+wifi.cloned-mac-address=stable
+ipv6.ip6-privacy=2
+EOF
+
+# avahi (lo pide bookos-settings) anunciaba el nombre del equipo en cualquier
+# red, incluida la de una cafetería. Se sigue pudiendo buscar impresoras y
+# equipos .local; solo deja de anunciarse.
+if [ -f /etc/avahi/avahi-daemon.conf ]; then
+    sed -i 's/^#\?disable-publishing=.*/disable-publishing=yes/' /etc/avahi/avahi-daemon.conf
+fi
+
 # ── Persistent BookOS repos on the installed system ─────────────────────────
 # (The kickstart `repo` lines above are build-time only; these .repo files are
 #  what stays on disk so the system can update after install.)
@@ -976,6 +1030,18 @@ fi
     && grep -q '^\[Product\]' /etc/anaconda/profile.d/bookos.conf \
     && grep -q '^product_name[[:space:]]*=[[:space:]]*BookOS$' /etc/anaconda/profile.d/bookos.conf \
     || { echo '✗ Anaconda product profile does not identify the system as BookOS'; exit 1; }
+
+# Privacidad (bloque del primer %post): si algo no quedó escrito, la ISO no sale.
+grep -qx 'countme=0' /etc/dnf/repos.override.d/80-bookos-privacidad.repo \
+    || { echo '✗ countme sigue encendido'; exit 1; }
+python3 -c 'import json; p=json.load(open("/etc/firefox/policies/policies.json"))["policies"]; assert p["DisableTelemetry"] and p["DisableFirefoxStudies"]' \
+    || { echo '✗ políticas de Firefox ausentes o inválidas'; exit 1; }
+grep -qx 'wifi.cloned-mac-address=stable' /etc/NetworkManager/conf.d/90-bookos-privacidad.conf \
+    || { echo '✗ falta la configuración de privacidad de NetworkManager'; exit 1; }
+if [ -f /etc/avahi/avahi-daemon.conf ]; then
+    grep -qx 'disable-publishing=yes' /etc/avahi/avahi-daemon.conf \
+        || { echo '✗ avahi sigue anunciando el equipo'; exit 1; }
+fi
 
 # Sin la clave importada, todo repo con gpgcheck=1 pediría confirmación en la
 # primera actualización — justo lo que se quiere evitar. Se comprueba que el
