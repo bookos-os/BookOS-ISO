@@ -2,9 +2,10 @@
 
 La imagen completa inicia el escritorio nativo de BookOS escrito en Rust
 (compositor Smithay + shell integrado), con nuestro greeter sobre greetd y
-Cage parcheado. Incluye todas las aplicaciones de `app-catalog.py`: Archivos,
-Bloc de notas, Monitor del sistema, Fuentes y Audio en GPUI; las demás en
-Tauri, además de Aether Browser y Bienvenida. Firefox proporciona el motor de
+Cage parcheado. Incluye todas las aplicaciones de `app-catalog.py`: en GPUI
+Archivos, Bloc de notas, Monitor del sistema, Fuentes, Audio, Novedades,
+Calculadora, Reloj, Visor, Grabadora, Calendario, Cámara y Teclas; las demás
+en Tauri, además de Aether Browser y Bienvenida. Firefox proporciona el motor de
 Aether y el instalador; no aparece como un segundo navegador en el menú.
 No instala Plasma, SDDM, Dolphin ni la recuperación basada en KWin.
 Se conservan el escritorio Wayland, XWayland, servicios

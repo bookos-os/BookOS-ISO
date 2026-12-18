@@ -33,7 +33,10 @@ APPS = (
 )
 
 GPUI = {'explorer': 'GPUI', 'bookos-notepad': 'GPUI', 'system-monitor': 'GPUI',
-        'fonts': '.', 'atmos': 'GPUI', 'BookOS-New': 'GPUI'}
+        'fonts': '.', 'atmos': 'GPUI', 'BookOS-New': 'GPUI',
+        'bookos-calc': 'GPUI', 'bookos-clock': 'GPUI', 'BookOS-Viewer': 'GPUI',
+        'BookOS-VoiceRecorder': 'GPUI', 'calendar': 'GPUI', 'camera': 'GPUI',
+        'remap': 'GPUI'}
 COMPARTIDAS = ('plantilla-gpui',)
 
 
@@ -117,17 +120,6 @@ def prepare(root, folders=()):
             config['bundle'].setdefault('icon', ['icons/icon.png'])
             rpm = config['bundle'].setdefault('linux', {}).setdefault('rpm', {})
             rpm.setdefault('depends', []).append('kdeconnectd')
-        if package == 'bookos-teclas':
-            rpm = config['bundle']['linux']['rpm']
-            files = rpm.setdefault('files', {})
-            files['/usr/bin/bookos-teclasd'] = '../teclasd/target/release/bookos-teclasd'
-            for source, target in (
-                ('bookos-teclasd.service', '/usr/lib/systemd/system/'),
-                ('org.bookos.Teclas.conf', '/usr/share/dbus-1/system.d/'),
-                ('org.bookos.Teclas.service', '/usr/share/dbus-1/system-services/'),
-                ('org.bookos.teclas.policy', '/usr/share/polkit-1/actions/'),
-                ('bookos-teclasd.quirks', '/usr/share/libinput/50-')):
-                files[target + source] = '../teclasd/sistema/' + source
         linux = config.setdefault('bundle', {}).setdefault('linux', {})
         template_path = tauri / 'linux/bookos-iso.desktop.hbs'
         template_path.parent.mkdir(exist_ok=True)

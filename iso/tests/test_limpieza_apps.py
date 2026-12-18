@@ -15,7 +15,7 @@ class PruebasLimpiezaApps(unittest.TestCase):
         final = final.split('\ndone\npython3 ', 1)[0]
         for tecnologia, app, paquete, cantidad in (
             ('tauri', 'camera', 'bookos-camera', 1),
-            ('tauri', 'remap', 'bookos-teclas', 2),
+            ('gpui', 'remap', 'bookos-teclas', 1),
             ('gpui', 'explorer', 'bookos-explorer', 1),
             ('firefox', 'bookos-browser', 'bookos-browser', 0),
         ):

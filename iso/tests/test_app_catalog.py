@@ -42,18 +42,17 @@ class AppCatalogTests(unittest.TestCase):
                     self.assertIn('mx.innerHTML=m?', script)
 
     def test_se_elige_gpui_y_se_conservan_los_servicios_necesarios(self):
-        self.assertEqual(set(catalog.GPUI), {'explorer', 'bookos-notepad', 'system-monitor', 'fonts', 'atmos', 'BookOS-New'})
+        self.assertEqual(set(catalog.GPUI), {'explorer', 'bookos-notepad', 'system-monitor', 'fonts', 'atmos', 'BookOS-New',
+                                             'bookos-calc', 'bookos-clock', 'BookOS-Viewer', 'BookOS-VoiceRecorder',
+                                             'calendar', 'camera', 'remap'})
         self.assertEqual(len({app[1] for app in catalog.APPS}), len(catalog.APPS))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for folder in ('remap', 'BookOS-Link/BookOS-Link-PC'):
+            for folder in ('BookOS-Link/BookOS-Link-PC',):
                 tauri = root / folder / 'src-tauri'
                 tauri.mkdir(parents=True)
                 (tauri / 'tauri.conf.json').write_text(json.dumps({'bundle': {'linux': {'rpm': {}}}}))
-            catalog.prepare(root, ('remap', 'BookOS-Link/BookOS-Link-PC'))
-            teclas = json.loads((root / 'remap/src-tauri/tauri.conf.json').read_text())['bundle']['linux']['rpm']
-            self.assertIn('/usr/bin/bookos-teclasd', teclas['files'])
-            self.assertIn('/usr/share/polkit-1/actions/org.bookos.teclas.policy', teclas['files'])
+            catalog.prepare(root, ('BookOS-Link/BookOS-Link-PC',))
             link = json.loads((root / 'BookOS-Link/BookOS-Link-PC/src-tauri/tauri.conf.json').read_text())
             self.assertIn('kdeconnectd', link['bundle']['linux']['rpm']['depends'])
 

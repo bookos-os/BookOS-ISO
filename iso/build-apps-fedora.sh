@@ -34,9 +34,6 @@ for entrada in "${plan[@]}"; do
         tauri)
             export CARGO_TARGET_DIR=/work/target
             if [ -f package-lock.json ]; then npm ci; fi
-            if [ "$paquete" = bookos-teclas ]; then
-                CARGO_TARGET_DIR="$PWD/teclasd/target" cargo build --release --locked --manifest-path teclasd/Cargo.toml
-            fi
             rm -rf "$CARGO_TARGET_DIR/release/bundle/rpm"
             /work/cli/node_modules/.bin/tauri build --bundles rpm -- --locked 2>&1 | tee "/work/logs/$paquete.log"
             artefactos=("$CARGO_TARGET_DIR"/release/bundle/rpm/*.rpm)
@@ -49,6 +46,10 @@ for entrada in "${plan[@]}"; do
             mkdir -p "$CARGO_TARGET_DIR"
             ln -s "$CARGO_TARGET_DIR" target
             cargo build --release --locked --manifest-path Cargo.toml 2>&1 | tee "/work/logs/$paquete.log"
+            if [ "$paquete" = bookos-teclas ]; then
+                # El spec instala target/servicio/release/bookos-teclasd, como hace remap/GPUI/empaquetar.sh.
+                cargo build --release --locked --manifest-path ../teclasd/Cargo.toml --target-dir "$CARGO_TARGET_DIR/servicio" 2>&1 | tee -a "/work/logs/$paquete.log"
+            fi
             temporal=$(mktemp -d /work/rpm-XXXXXXXX)
             rpmbuild -bb "$paquete.spec" --define "_topdir $temporal" --define "raiz $PWD" \
                 2>&1 | tee -a "/work/logs/$paquete.log"
@@ -79,9 +80,6 @@ for entrada in "${plan[@]}"; do
         tauri)
             echo ":: Limpiando la compilación de $paquete; el RPM ya está guardado"
             cargo clean --manifest-path "/work/sources/$app/src-tauri/Cargo.toml"
-            if [ "$paquete" = bookos-teclas ]; then
-                CARGO_TARGET_DIR="$PWD/teclasd/target" cargo clean --manifest-path teclasd/Cargo.toml
-            fi
             ;;
         gpui)
             echo ":: Limpiando la compilación de $paquete; el RPM ya está guardado"
