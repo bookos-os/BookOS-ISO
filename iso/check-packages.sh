@@ -53,13 +53,19 @@ sounds="bookos-sounds-$(spec_version bookos-sounds)"
 }
 tar --transform "s,^\.,$sounds," -czf "$RPM_TOPDIR/SOURCES/$sounds.tar.gz" \
     -C /sources/bookos-sounds ./tema
+ytmusicapi="ytmusicapi-$(spec_version bookos-ytmusicapi)-py3-none-any.whl"
+curl -fsSL --retry 3 -o "$RPM_TOPDIR/SOURCES/$ytmusicapi" \
+    "https://files.pythonhosted.org/packages/py3/y/ytmusicapi/$ytmusicapi"
+echo "f65db840907a43ca23b29bd563951a1e390fbe2089d7aa4ddbe2043824b2acd9  $RPM_TOPDIR/SOURCES/$ytmusicapi" \
+    | sha256sum -c -
 welcome_spec=/sources/BookOS-Welcome/data/bookos-welcome.spec
 welcome="bookos-welcome-$(awk '/^Version:/ {print $2; exit}' "$welcome_spec")"
 tar --exclude='./build' --exclude='./.git' --transform "s,^\.,$welcome," \
     -czf "$RPM_TOPDIR/SOURCES/$welcome.tar.gz" -C /sources/BookOS-Welcome .
 specs=()
 for package in bookos-branding bookos-desktop-integration bookos-desktop bookos-meta bookos-keyring bookos-icons \
-               bookos-gtk-theme bookos-sounds bookos-cursors bookos-galaxybook-audio libfprint-bookos; do
+               bookos-gtk-theme bookos-sounds bookos-cursors bookos-galaxybook-audio libfprint-bookos \
+               bookos-ytmusicapi; do
     specs+=("$project/rpm/$package.spec")
 done
 # Welcome enlaza Qt con versión de símbolo (Qt_6.11…). Se compila contra el Qt

@@ -1,6 +1,6 @@
 Name:           bookos-browser
 Version:        0.7.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Aether Browser, navegador de BookOS sobre Firefox
 License:        MPL-2.0
 BuildArch:      noarch

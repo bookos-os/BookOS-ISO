@@ -170,6 +170,11 @@ for _cfg in "$LORAX_TPL"/live/config_files/x86/grub2-bios.cfg \
     # existe en el tema de BookOS, `bookos` sí (y casa con el grub_class que
     # bookos-apply-identity escribe en el sistema instalado).
     sed -i "s|--class fedora|--class bookos|g" "$_cfg"
+    # Con todas en `bookos` el menú del USB era el mismo logo repetido.
+    sed -i -e "/menuentry 'Test this media/s|--class bookos|--class bookos-comprobar|" \
+           -e "/menuentry .*basic graphics mode'/s|--class bookos|--class bookos-grafica|" \
+           -e "/menuentry 'Boot .* drive'/s|--class bookos|--class bookos-disco|" \
+           -e "s|^submenu 'Troubleshooting -->' {|submenu 'Troubleshooting -->' --class bookos-problemas {|" "$_cfg"
     _patched=$((_patched + 1))
 done
 [ "$_patched" -ge 2 ] || {
@@ -223,7 +228,7 @@ done
 #    que es quien fija el modo.
 _GFXMODE=$(sed -n 's/^set_kv GRUB_GFXMODE //p' "$SCRIPT_DIR/files/bookos-boot-finalize.sh")
 [ -n "$_GFXMODE" ] || { echo "✗ bookos-boot-finalize.sh ya no fija GRUB_GFXMODE: el menú del USB saldría a resolución nativa"; exit 1; }
-_THEME_PREAMBLE='insmod gfxterm\ninsmod gfxmenu\ninsmod png\nif [ -f ($root)/boot/grub2/themes/bookos/theme.txt ]; then\n  loadfont ($root)/boot/grub2/themes/bookos/bookos-20.pf2\n  loadfont ($root)/boot/grub2/themes/bookos/bookos-20-b.pf2\n  loadfont ($root)/boot/grub2/themes/bookos/bookos-16.pf2\n  set theme=($root)/boot/grub2/themes/bookos/theme.txt\n  export theme\n  set gfxmode='"$_GFXMODE"'\n  terminal_output gfxterm\nfi\n'
+_THEME_PREAMBLE='insmod gfxterm\ninsmod gfxmenu\ninsmod png\nif [ -f ($root)/boot/grub2/themes/bookos/theme.txt ]; then\n  loadfont ($root)/boot/grub2/themes/bookos/menu.pf2\n  loadfont ($root)/boot/grub2/themes/bookos/elegida.pf2\n  loadfont ($root)/boot/grub2/themes/bookos/cuenta.pf2\n  loadfont ($root)/boot/grub2/themes/bookos/consola.pf2\n  set theme=($root)/boot/grub2/themes/bookos/theme.txt\n  export theme\n  set gfxmode='"$_GFXMODE"'\n  terminal_output gfxterm\nfi\n'
 for _cfg in "$LORAX_TPL"/live/config_files/x86/grub2-bios.cfg \
             "$LORAX_TPL"/live/config_files/x86/grub2-efi.cfg; do
     [ -f "$_cfg" ] || continue

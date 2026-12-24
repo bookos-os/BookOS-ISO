@@ -1,6 +1,6 @@
 Name:           bookos-branding
 Version:        0.7.0
-Release:        1%{?dist}
+Release:        3%{?dist}
 Summary:        BookOS branding (logos, wallpapers, Plymouth/GRUB themes)
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
@@ -294,6 +294,7 @@ for e in /boot/loader/entries/*.conf; do
         # esperando a la primera versión que no lo cumpla.
         short="$(echo "$kver" | sed 's/\.fc[0-9]*\..*$//')"
         title="$NAME (versión anterior $short)"
+        clase=bookos-anterior
     fi
     sed -i -e "s|^title[[:space:]].*|title $title|" \
            -e "s|^grub_class[[:space:]].*|grub_class $clase|" \
@@ -432,6 +433,9 @@ lsblk -nrpo NAME,FSTYPE,UUID | while read -r dev tipo uuid; do
         linux=$(sed -n 's/^linux[[:space:]]*//p' "$entrada" | head -n1)
         opciones=$(sed -n 's/^options[[:space:]]*//p' "$entrada" | head -n1)
         initrd=$(sed -n 's/^initrd[[:space:]]*//p' "$entrada" | tr '\n' ' ')
+        # La primera palabra del título, como hace 30_os-prober: es el nombre del
+        # icono del tema. `other` queda detrás para las que no tengan el suyo.
+        clase=$(printf '%s' "${titulo%%%% *}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')
     fi
     if [ -n "$montado" ]; then umount "$dir"; rmdir "$dir"; fi
     [ -n "$entrada" ] && [ -n "$titulo" ] && [ -n "$linux" ] || continue
@@ -439,7 +443,7 @@ lsblk -nrpo NAME,FSTYPE,UUID | while read -r dev tipo uuid; do
     # Si Fedora ya borró ese kernel y este menú no se ha regenerado, se cae a
     # su propio menú en vez de fallar.
     cat <<EOF
-menuentry '$(printf '%s' "$titulo" | sed "s/'/'\\\\''/g")' --class other {
+menuentry '$(printf '%s' "$titulo" | sed "s/'/'\\\\''/g")' --class ${clase:-other} --class other {
 	search --no-floppy --fs-uuid --set=root $uuid
 	if [ -f $linux ]; then
 		linux $linux $opciones
@@ -505,9 +509,9 @@ if [ -f "$THEME/anaconda-webui-bookos.css" ]; then
     for idx in $(find /usr/share/cockpit/anaconda-webui /usr/share/anaconda -name index.html -path '*anaconda-webui*' 2>/dev/null); do
         dir=$(dirname "$idx")
         cp -f "$THEME/anaconda-webui-bookos.css" "$dir/bookos.css" 2>/dev/null || true
-        # theme-aware brand marks referenced by the CSS
-        cp -f "$THEME/bookos-logo-light.svg" "$dir/bookos-logo-light.svg" 2>/dev/null || true
-        cp -f "$THEME/bookos-logo-dark.svg"  "$dir/bookos-logo-dark.svg"  2>/dev/null || true
+        # Logo, iconos y fotos que pide el CSS con rutas relativas a este directorio
+        cp -f "$THEME/bookos-circulo.svg" "$dir/bookos-circulo.svg" 2>/dev/null || true
+        cp -rf "$THEME/iconos" "$THEME/fondos" "$dir/" 2>/dev/null || true
         # light/dark toggle script (default light, choice persists in localStorage)
         cp -f "$THEME/bookos-theme.js" "$dir/bookos-theme.js" 2>/dev/null || true
         # inject the stylesheet link once
@@ -544,6 +548,18 @@ true
 /usr/libexec/bookos-apply-identity 2>/dev/null || true
 
 %changelog
+* Tue Dec 22 2026 BookOS <packages@bookos.es> - 0.7.0-3
+- Menú de arranque nuevo: fondo Albera, cápsula blanca sobre la entrada elegida
+  e icono propio para cada sistema instalado. Siete tamaños, de 640x480 a 2880x1800.
+- Iconos propios para la versión anterior y para otros Fedora del disco.
+
+* Tue Dec 22 2026 BookOS <packages@bookos.es> - 0.7.0-2
+- Instalador con la composición de BookOS Welcome: hoja centrada sobre la foto,
+  placa e iconos propios por paso, contador y progreso a pantalla completa, en
+  claro y oscuro. Logo circular en lugar de la hoja antigua.
+- El botón de tema pasa a la cabecera: abajo tapaba la acción principal.
+- Fuera el QR y el enlace al foro de Fedora de la pantalla final.
+
 * Fri Nov 27 2026 BookOS <packages@bookos.es> - 0.7.0-1
 - Fondos de la 0.7: Albera, Golden natural, Albera cala, Albera duna y
   Albera ladera, cada uno en PNG y SVG, claro y oscuro.
@@ -666,5 +682,5 @@ true
 * Sun Jul 05 2026 BookOS <packages@bookos.es> - 0.6.1-4
 - Perfil anaconda en /etc/anaconda/profile.d (ruta real en F44) -> btrfs de verdad
 - default_partitioning: free en GiB (60/40 se parseaban como bytes)
-* %(LC_ALL=C date "+%a %b %d %Y") BookOS <packages@bookos.es> - 0.6-1
+* Wed Jun 17 2026 BookOS <packages@bookos.es> - 0.6-1
 - 0.6: real Plymouth theme + Anaconda installer branding

@@ -30,16 +30,20 @@ set_kv GRUB_GFXPAYLOAD_LINUX keep
 tema=/boot/grub2/themes/bookos/theme.txt
 # Esa lista no basta en el Book5 Pro: su firmware solo da el modo nativo
 # (2880x1800) y el tema de 1x salía diminuto. Con panel interno, el tema se
-# elige por su ancho y se arranca a resolución nativa: hidpi (×2) desde 2880,
-# 2k (×4/3) desde 2560 y 720p (×2/3) hasta 1366. Entre medias, el de 1080p con
-# la lista de modos de arriba. El ancho sale del primer modo del eDP, que es el
-# preferido; sin eDP (sobremesa) se queda el de 1080p.
+# elige por su ancho y se arranca a resolución nativa. Desde 1920 hasta 2560 vale
+# el de 1080p con la lista de modos de arriba. El ancho sale del primer modo del
+# eDP, que es el preferido; sin eDP (sobremesa) se queda también el de 1080p.
+# Los cortes son los mismos que en BookOS-GRUB/install.sh.
 ancho=$(head -qn1 /sys/class/drm/card*-eDP-*/modes 2>/dev/null | head -n1 | cut -dx -f1)
 ancho=${ancho:-0}
 variante=
 if [ "$ancho" -ge 2880 ]; then variante=hidpi
 elif [ "$ancho" -ge 2560 ]; then variante=2k
-elif [ "$ancho" -gt 0 ] && [ "$ancho" -le 1366 ]; then variante=720p
+elif [ "$ancho" -ge 1920 ] || [ "$ancho" -eq 0 ]; then :
+elif [ "$ancho" -ge 1440 ]; then variante=900p
+elif [ "$ancho" -ge 1024 ]; then variante=720p
+elif [ "$ancho" -ge 800 ]; then variante=600p
+else variante=480p
 fi
 if [ -n "$variante" ] && [ -f "/boot/grub2/themes/bookos/$variante/theme.txt" ]; then
     tema="/boot/grub2/themes/bookos/$variante/theme.txt"

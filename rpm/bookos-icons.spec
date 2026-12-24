@@ -1,6 +1,6 @@
 Name:           bookos-icons
 Version:        0.6.1
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        BookOS icon themes (Dark, Light, Tinted-Dark, Tinted-Light)
 License:        LicenseRef-BookOS AND CC-BY-SA-4.0
 URL:            https://bookos.es/
@@ -50,6 +50,9 @@ for n in BookOS-Dark BookOS-Light BookOS-Tinted-Dark BookOS-Tinted-Light; do
 done
 
 %changelog
+* Thu Dec 24 2026 BookOS <packages@bookos.es> - 0.6.1-4
+- Iconos actuales de las cuatro variantes. La 0.6.1-3 publicada es de septiembre.
+
 * Sun Sep 13 2026 BookOS <packages@bookos.es> - 0.6.1-3
 - Icono de Archivos (bookos-explorer) en las cuatro variantes. El tema ya traía
   el del resto de apps de BookOS y esta se quedaba con el de hicolor, que el

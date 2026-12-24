@@ -90,7 +90,7 @@ if [ -f "$ROOT/BookOS-GRUB/theme.txt" ]; then
     rm -f "$STAGE/grub-theme/build-assets.py" \
           "$STAGE/grub-theme/build-fonts.sh" \
           "$STAGE/grub-theme/README.md"
-    rm -rf "$STAGE/grub-theme/.git"
+    rm -rf "$STAGE/grub-theme/.git" "$STAGE/grub-theme/__pycache__"
     say "grub-theme: copied ($(find "$STAGE/grub-theme" -type f | wc -l) ficheros)"
 else
     warn "NO hay tema de GRUB ($ROOT/BookOS-GRUB/theme.txt) — el menú de arranque saldrá en texto plano"
@@ -106,6 +106,12 @@ fi
 if [ -d "$ROOT/BookOS-Anaconda" ]; then
     [ -d "$ROOT/BookOS-Anaconda/pixmaps" ]   && cp -r "$ROOT/BookOS-Anaconda/pixmaps"   "$STAGE/anaconda/pixmaps"
     [ -d "$ROOT/BookOS-Anaconda/theme" ]     && cp -r "$ROOT/BookOS-Anaconda/theme"     "$STAGE/anaconda/theme"
+    # Las copias de seguridad del CSS se guardan ahí al lado; no son del tema.
+    rm -f "$STAGE"/anaconda/theme/*.bak
+    # Se regeneran desde Icons/propio en vez de fiarse de la copia de theme/:
+    # si alguien cambia un icono y no la refresca, la ISO saldría con el viejo.
+    rm -rf "$STAGE/anaconda/theme/iconos"
+    python3 "$ROOT/BookOS-Anaconda/scripts/generar-iconos.py" "$STAGE/anaconda/theme/iconos"
     # product.d/bookos.conf drives the installer's btrfs default partitioning
     # AND the official WebUI stylesheet — without it Anaconda falls back to
     # ext4 + plain look.

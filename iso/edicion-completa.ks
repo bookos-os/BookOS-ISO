@@ -10,11 +10,11 @@ services --enabled=NetworkManager,bluetooth
 %packages --exclude-weakdeps
 # Escritorio propio (bookos-desktop). Plasma ya no va en la imagen: el panel,
 # dock, launchpad, bloqueo, red, sonido y Bluetooth los pinta bookos-desktop.
-# polkit-kde permite que Ajustes y el instalador soliciten autorización.
+# También pide él las contraseñas de administrador (polkit.rs): con polkit-kde
+# al lado, los dos agentes se disputaban la sesión.
 bookos-desktop
 bookos-greeter
 greetd
-polkit-kde
 power-profiles-daemon
 bluez
 NetworkManager-wifi
@@ -35,6 +35,13 @@ iio-sensor-proxy
 xorg-x11-server-Xwayland
 xdg-desktop-portal-gtk
 xdg-utils
+# Los llama el escritorio y --exclude-weakdeps deja fuera sus Recommends:
+# grabar la pantalla, el DPI de las apps X11, las carpetas Imágenes, Vídeos… y
+# la búsqueda de archivos del Launchpad.
+wf-recorder
+xrdb
+xdg-user-dirs
+plocate
 udisks2
 upower
 fprintd-pam
@@ -49,6 +56,10 @@ ntfs-3g
 gstreamer1-plugins-good
 gstreamer1-plugins-bad-free
 gstreamer1-plugin-libav
+# x264 para grabar la pantalla y la cámara sin esperar a la primera
+# actualización: el openh264 que cabe en la imagen es noopenh264, una maqueta.
+libavcodec-freeworld
+gstreamer1-plugins-ugly
 
 # BookOS umbrella package (Requires: pulls everything else)
 bookos-meta
@@ -155,9 +166,6 @@ Name=Componente del sistema
 Hidden=true
 EOF
 done
-# El autostart de Fedora solo anuncia KDE; BookOS también necesita el agente.
-cp /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop /etc/xdg/autostart/bookos-polkit.desktop
-sed -i 's/^OnlyShowIn=.*/OnlyShowIn=BookOS;/' /etc/xdg/autostart/bookos-polkit.desktop
 # ── Galaxy Book speakers: pre-build the DKMS module into the image ──────────
 # Build against the kernel shipped in the image (not the build host's running
 # kernel) so the live session and fresh installs have working speakers without
@@ -180,7 +188,8 @@ _welcome="$(rpm -q --qf '%{VERSION}-%{RELEASE}' bookos-welcome)"
 [ "$(printf '%s\n' 1.0.0-11 "${_welcome%%.fc*}" | sort -V | head -n1)" = 1.0.0-11 ] \
     || { echo "✗ Bienvenida debe etiquetar para SELinux la config de greetd del primer acceso (>= 1.0.0-11)"; exit 1; }
 for f in /usr/bin/bookos-session /usr/libexec/bookos-comp /usr/libexec/bookos-greeter \
-         /usr/libexec/bookos-greeter-start /usr/libexec/bookos-cage; do
+         /usr/libexec/bookos-greeter-start /usr/libexec/bookos-cage \
+         /usr/bin/bookos-cambiar-usuario /usr/libexec/bookos-restaurar /usr/bin/wf-recorder; do
     [ -x "$f" ] || { echo "✗ falta el ejecutable de la sesión: $f"; exit 1; }
 done
 # Una dependencia nueva no debe reintroducir otro escritorio.

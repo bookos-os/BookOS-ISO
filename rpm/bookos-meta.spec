@@ -1,6 +1,6 @@
 Name:           bookos-meta
 Version:        0.7.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        BookOS umbrella package — pulls the full BookOS stack
 License:        LicenseRef-BookOS
 URL:            https://bookos.es/
@@ -9,39 +9,39 @@ BuildArch:      noarch
 # Los recursos tienen versiones propias. El manifiesto de construcción fija
 # los RPM concretos de la ISO; igualar aquí sus versiones impedía instalar el
 # tema de sonidos 0.6.5 junto al metapaquete 0.7.1.
-Requires:       bookos-branding      >= 0.6.2-5
-Requires:       bookos-icons         >= 0.6.1-2
-Requires:       bookos-gtk-theme     >= 0.6.1
-Requires:       bookos-sounds        >= 0.6.5
-Requires:       bookos-cursors       >= 0.7.1
+Requires:       bookos-branding      >= 0.7.0-3
+Requires:       bookos-icons         >= 0.6.1-4
+Requires:       bookos-gtk-theme     >= 0.7.0
+Requires:       bookos-sounds        >= 0.7.0
+Requires:       bookos-cursors       >= 0.7.1-2
 # Asociaciones de archivos y entorno de las aplicaciones.
 Requires:       bookos-desktop-integration >= 0.6.1-8
-Requires:       bookos-desktop >= 0.1.1
-Requires:       bookos-greeter >= 0.1.1
+Requires:       bookos-desktop >= 0.2.4
+Requires:       bookos-greeter >= 0.2.4
 
 # ── Apps: con versión propia, solo necesitan un mínimo (no atadas al salto) ──
 # Los mínimos distinguen las implementaciones GPUI de sus versiones Tauri anteriores.
-Requires:       bookos-settings   >= 0.6.2
-Requires:       bookos-store      >= 0.6.2
-Requires:       bookos-calc       >= 0.6.2
-Requires:       bookos-clock      >= 0.6.2
-Requires:       bookos-notepad    >= 0.7.0
-Requires:       bookos-shell      >= 0.6.2
-Requires:       bookos-player     >= 0.6.2
-Requires:       bookos-new        >= 0.6.2
-Requires:       bookos-explorer   >= 0.7.0
-Requires:       bookos-welcome    >= 1.0.0-10
-Requires:       bookos-system-monitor
-Requires:       bookos-fonts
-Requires:       bookos-audio
-Requires:       bookos-viewer
-Requires:       bookos-voicerecorder
-Requires:       bookos-calendar
-Requires:       bookos-camera
-Requires:       bookos-connect
-Requires:       bookos-lumina
-Requires:       bookos-teclas
-Requires:       bookos-browser
+Requires:       bookos-settings   >= 0.7.0-2
+Requires:       bookos-store      >= 0.7.0
+Requires:       bookos-calc       >= 0.7.0
+Requires:       bookos-clock      >= 0.7.0
+Requires:       bookos-notepad    >= 0.7.0-2
+Requires:       bookos-shell      >= 0.7.0
+Requires:       bookos-player     >= 0.8.0
+Requires:       bookos-new        >= 0.7.0-2
+Requires:       bookos-explorer   >= 0.7.0-2
+Requires:       bookos-welcome    >= 1.1.0
+Requires:       bookos-system-monitor >= 0.2.0
+Requires:       bookos-fonts >= 0.1.1
+Requires:       bookos-audio >= 0.2.0-2
+Requires:       bookos-viewer >= 0.7.0
+Requires:       bookos-voicerecorder >= 0.7.0
+Requires:       bookos-calendar >= 0.2.0
+Requires:       bookos-camera >= 0.1.1
+Requires:       bookos-connect >= 0.1.0-2
+Requires:       bookos-lumina >= 0.1.1
+Requires:       bookos-teclas >= 0.1.0-2
+Requires:       bookos-browser >= 0.7.1-2
 Requires:       bookos-keyring
 # Plasma ya no forma parte de BookOS: el escritorio es bookos-desktop. Los
 # paquetes que solo configuraban Plasma se retiran en las actualizaciones.
@@ -63,6 +63,10 @@ This RPM contains no files — it only defines Requires.
 # (empty)
 
 %changelog
+* Thu Dec 24 2026 BookOS <packages@bookos.es> - 0.7.1-3
+- Mínimos al día con el escritorio 0.2.4, el tema GTK 0.7.0 y las versiones
+  actuales de todas las aplicaciones.
+
 * Sun Nov 15 2026 BookOS <packages@bookos.es> - 0.7.1-2
 - Fuera bookos-plasma-theme (colores y Kvantum de las apps Qt de KDE). Se
   marca obsoleto para que se retire. Partition Manager se queda, con Breeze.

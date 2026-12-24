@@ -1,5 +1,5 @@
 Name:           bookos-gtk-theme
-Version:        0.6.1
+Version:        0.7.0
 Release:        1%{?dist}
 Summary:        BookOS GTK themes (Dark/Light · Blue/Green)
 License:        GPL-3.0
@@ -30,5 +30,9 @@ cp -r themes/* %{buildroot}/usr/share/themes/
 /usr/share/themes/BookOS-Light-Green/
 
 %changelog
+* Thu Dec 24 2026 BookOS <packages@bookos.es> - 0.7.0-1
+- Tema rehecho con el diseño de BookOS para GTK 3 y GTK 4, con hoja propia para
+  las apps de libadwaita y los colores aparte, para el color dinámico.
+
 * Fri Jun 19 2026 BookOS <packages@bookos.es> - 0.6-1
 - Initial: BookOS GTK themes (Dark/Light, Blue/Green)

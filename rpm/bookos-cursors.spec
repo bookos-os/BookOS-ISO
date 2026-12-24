@@ -1,6 +1,6 @@
 Name:           bookos-cursors
 Version:        0.7.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Cursores claros y oscuros de BookOS
 License:        LicenseRef-BookOS
 BuildArch:      noarch

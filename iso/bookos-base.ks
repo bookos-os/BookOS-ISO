@@ -50,6 +50,8 @@ repo --name=fedora --mirrorlist=https://mirrors.fedoraproject.org/metalink?repo=
 # `repo --name=fedora` de arriba no hace nada; los paquetes GA llegan por `url`.
 repo --name=bookos-fedora-updates --mirrorlist=https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch
 repo --name=rpmfusion-free --mirrorlist=https://mirrors.rpmfusion.org/metalink?repo=free-fedora-$releasever&arch=$basearch
+# libavcodec-freeworld tiene que ir a la par del libavcodec-free de updates.
+repo --name=bookos-rpmfusion-updates --mirrorlist=https://mirrors.rpmfusion.org/metalink?repo=free-fedora-updates-released-$releasever&arch=$basearch
 # BookOS apps (calc, clock, notepad, settings, store…) live in the store-files
 # repo. They must be available AT INSTALL TIME — bookos-meta Requires them — so
 # declare the repo here, not only in %post (which only configures the installed
@@ -925,9 +927,9 @@ if [ -f "$THEME/anaconda-webui-bookos.css" ]; then
   for idx in $(find /usr/share/cockpit/anaconda-webui /usr/share/anaconda -name index.html -path '*anaconda-webui*' 2>/dev/null); do
     d=$(dirname "$idx")
     cp -f "$THEME/anaconda-webui-bookos.css" "$d/bookos.css" || true
-    # brand marks referenced by the CSS (theme-aware) must sit beside it
-    cp -f "$THEME/bookos-logo-light.svg" "$d/bookos-logo-light.svg" 2>/dev/null || true
-    cp -f "$THEME/bookos-logo-dark.svg"  "$d/bookos-logo-dark.svg"  2>/dev/null || true
+    # Logo, iconos y fotos: el CSS los pide con rutas relativas a este directorio
+    cp -f "$THEME/bookos-circulo.svg" "$d/bookos-circulo.svg" || true
+    cp -rf "$THEME/iconos" "$THEME/fondos" "$d/" || true
     # light/dark toggle script (default light, persists in localStorage)
     cp -f "$THEME/bookos-theme.js" "$d/bookos-theme.js" 2>/dev/null || true
     grep -q bookos.css "$idx" || sed -i 's#</head>#<link rel="stylesheet" href="bookos.css">\n</head>#' "$idx" || true
@@ -1090,6 +1092,12 @@ grep -q '^webui_web_engine = firefox$' /etc/anaconda/profile.d/bookos.conf \
 # abortar el build que descubrirlo en el equipo del usuario.
 [ -f /boot/grub2/themes/bookos/theme.txt ] \
     || { echo "✗ falta /boot/grub2/themes/bookos/theme.txt — bookos-branding es anterior a 0.6.1-10; publícalo antes de construir la ISO"; exit 1; }
+# Las cuatro que build-iso.sh carga por su nombre en el menú del USB. Si no
+# están, GRUB no avisa: pinta el menú con su fuente de reserva.
+for f in menu elegida cuenta consola; do
+    [ -f "/boot/grub2/themes/bookos/$f.pf2" ] \
+        || { echo "✗ falta $f.pf2 en el tema de GRUB — bookos-branding es anterior a 0.7.0-3"; exit 1; }
+done
 
 # El tema de Plymouth: mismo razonamiento. Si el tarball se armó sin
 # BookOS-Loading-System, collect-branding.sh genera un fallback y aquí no
@@ -1110,7 +1118,7 @@ if [ -d /usr/share/anaconda/addons/org_bookos_welcome ]; then
 fi
 install -d /usr/share/bookos
 dnf -q --cacheonly repoquery --installed \
-    --queryformat '%{name}\t%{evr}.%{arch}\t%{installsize}\t%{from_repo}' \
+    --queryformat '%{name}\t%{evr}.%{arch}\t%{installsize}\t%{from_repo}\n' \
     | LC_ALL=C sort > /usr/share/bookos/packages.tsv
 [ -s /usr/share/bookos/packages.tsv ] || { echo 'Package inventory is empty'; exit 1; }
 
