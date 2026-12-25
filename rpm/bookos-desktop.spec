@@ -3,7 +3,7 @@
 
 Name:           bookos-desktop
 Version:        0.2.4
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        BookOS Rust Wayland compositor and desktop session
 License:        LicenseRef-BookOS
 URL:            https://github.com/bookos/bookos-desktop
@@ -226,6 +226,9 @@ getent passwd bookos-greeter >/dev/null || useradd --system --gid bookos-greeter
 %attr(0755,bookos-greeter,bookos-greeter) %dir /var/lib/bookos-greeter
 
 %changelog
+* Fri Dec 25 2026 BookOS <packages@bookos.es> - 0.2.4-2
+- El acceso habla con greetd con código propio; ya no enlaza greetd_ipc (GPL-3).
+
 * Thu Dec 24 2026 BookOS <packages@bookos.es> - 0.2.4-1
 - Escritorio 0.2.4. El paquete toma la versión del propio escritorio.
 - Entran las piezas que solo ponía instalar.sh: cambio rápido de usuario, relevo
